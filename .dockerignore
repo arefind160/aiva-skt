@@ -1,0 +1,9 @@
+node_modules
+dist
+dist-server
+backups
+certs
+data
+.env
+.git
+*.log

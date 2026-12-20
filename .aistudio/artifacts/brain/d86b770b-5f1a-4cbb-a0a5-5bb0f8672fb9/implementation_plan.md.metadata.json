@@ -1,0 +1,6 @@
+{
+  "summary":  "Rekomendasi rencana pengembangan Master Data Katalog Produk & Layanan berbasis kode SKU untuk empat lini bisnis (Jasa Software, Jasa Hardware, Jasa Service, dan Penjualan Hardware Tanpa Pasang), beserta integrasi ke Quotation, Invoice, stok gudang otomatis, pencatatan jasa di BAIT, dan kesiapan migrasi database.",
+  "updatedAt":  "2026-12-12T11:25:30.770564229Z",
+  "requestFeedback":  true,
+  "userFacing":  true
+}

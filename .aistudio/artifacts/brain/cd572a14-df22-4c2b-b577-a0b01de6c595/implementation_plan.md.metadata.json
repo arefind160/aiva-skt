@@ -1,0 +1,6 @@
+{
+  "summary":  "Arsitektur dan rencana implementasi Master Data Katalog Produk & Layanan SKU (Jasa Software, Jasa Hardware, Jasa Service, Penjualan Hardware Tanpa Pasang), integrasi alur Invoice/Quotation, pemotongan stok gudang otomatis, pencatatan jasa SKU pada BAIT, serta strategi kesiapan migrasi database di sistem.",
+  "updatedAt":  "2026-12-12T10:41:12.697463766Z",
+  "requestFeedback":  true,
+  "userFacing":  true
+}

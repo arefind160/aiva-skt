@@ -1,0 +1,8 @@
+{
+  "name": "AIVA SKT",
+  "description": "Sistem manajemen data aset IT, inventaris perangkat, kredensial, dan koneksi remote bergaya Remote Desktop Manager dengan penyimpanan lokal dan cadangan JSON/CSV.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

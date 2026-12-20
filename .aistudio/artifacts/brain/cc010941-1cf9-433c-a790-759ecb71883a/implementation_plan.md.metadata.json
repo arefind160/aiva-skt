@@ -1,0 +1,6 @@
+{
+  "summary": "Rencana arsitektur migrasi AIVA SKT ke server lokal self-hosted dengan PostgreSQL terenkripsi, penyimpanan dokumen Cloud File Manager terenkripsi, serta mekanisme backup dan restore satu klik berbasis kredensial Administrator.",
+  "updatedAt": "2026-12-19T12:44:03.357369582Z",
+  "requestFeedback": true,
+  "userFacing": true
+}

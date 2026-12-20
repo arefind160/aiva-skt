@@ -1,0 +1,26 @@
+# Caddyfile untuk Self-Hosted AIVA SKT (Server Lokal / LAN)
+# Ganti SELF_HOST_DOMAIN di file .env (default: aiva.local)
+# `tls internal` menerbitkan sertifikat HTTPS internal otomatis untuk jaringan lokal.
+
+{$SELF_HOST_DOMAIN:aiva.local} {
+	tls internal
+
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+
+	request_body {
+		max_size 60MB
+	}
+
+	reverse_proxy app:3000 {
+		header_up X-Forwarded-Proto {scheme}
+		header_up X-Real-IP {remote_host}
+	}
+}

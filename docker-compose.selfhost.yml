@@ -1,0 +1,127 @@
+# Stack Self-Hosted Lokal AIVA SKT: PostgreSQL 16 + App + Caddy HTTPS + Backup Terenkripsi Harian
+# Mode LAN lokal:
+#   docker compose -f docker-compose.selfhost.yml up -d --build
+# Mode Publik Cloudflare Tunnel (Windows Server -> Ubuntu VM, tanpa buka port router):
+#   docker compose -f docker-compose.selfhost.yml --profile tunnel up -d --build
+# Pastikan seluruh variabel rahasia diisi di file .env sebelum menjalankan stack ini.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: aiva_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-aiva_skt}
+      POSTGRES_USER: ${POSTGRES_USER:-aiva_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Isi POSTGRES_PASSWORD di file .env}
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256 --auth-local=scram-sha-256"
+    volumes:
+      - aiva_pg_data:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    networks:
+      - aiva_internal
+    # Sengaja TIDAK mengekspos port 5432 ke host agar hanya dapat diakses dari jaringan internal Docker.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-aiva_admin} -d ${POSTGRES_DB:-aiva_skt}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: aiva_app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      APP_URL: https://${SELF_HOST_DOMAIN:-aiva.local}
+      DATABASE_URL: postgres://${POSTGRES_USER:-aiva_admin}:${POSTGRES_PASSWORD:?Isi POSTGRES_PASSWORD di file .env}@postgres:5432/${POSTGRES_DB:-aiva_skt}
+      PG_SSL: ${PG_SSL:-false}
+      PG_SSL_REJECT_UNAUTHORIZED: ${PG_SSL_REJECT_UNAUTHORIZED:-true}
+      VAULT_ENCRYPTION_KEY: ${VAULT_ENCRYPTION_KEY:?Isi VAULT_ENCRYPTION_KEY di file .env}
+      AUTH_TOKEN_SECRET: ${AUTH_TOKEN_SECRET:?Isi AUTH_TOKEN_SECRET di file .env}
+      ADMIN_PASSCODE: ${ADMIN_PASSCODE:-}
+      COOKIE_SECURE: "true"
+      TRUST_PROXY: ${TRUST_PROXY:-2}
+    volumes:
+      - aiva_cloud_data:/app/data
+    networks:
+      - aiva_internal
+    # Tidak mengekspos port 3000 langsung ke internet; trafik masuk melalui Caddy atau Cloudflare Tunnel.
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: aiva_caddy
+    restart: unless-stopped
+    depends_on:
+      - app
+    environment:
+      SELF_HOST_DOMAIN: ${SELF_HOST_DOMAIN:-aiva.local}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./${CADDYFILE:-Caddyfile}:/etc/caddy/Caddyfile:ro
+      - ./certs:/etc/caddy/certs:ro
+      - aiva_caddy_data:/data
+      - aiva_caddy_config:/config
+    networks:
+      - aiva_internal
+
+  # Opsi paling aman untuk publik via subdomain Cloudflare (aktifkan dengan --profile tunnel)
+  # Tanpa perlu membuka port 80/443 di router atau Windows Server.
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: aiva_cloudflared
+    restart: unless-stopped
+    profiles: ["tunnel"]
+    depends_on:
+      - app
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    networks:
+      - aiva_internal
+
+  backup:
+    image: alpine:3.20
+    container_name: aiva_backup
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB:-aiva_skt}
+      POSTGRES_USER: ${POSTGRES_USER:-aiva_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Isi POSTGRES_PASSWORD di file .env}
+      BACKUP_ENCRYPTION_PASSPHRASE: ${BACKUP_ENCRYPTION_PASSPHRASE:?Isi BACKUP_ENCRYPTION_PASSPHRASE di file .env}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-30}
+      BACKUP_DIR: /backups
+      DATA_DIR: /data
+    volumes:
+      - aiva_cloud_data:/data:ro
+      - ./backups:/backups
+      - ./scripts/pg-encrypted-backup.sh:/scripts/pg-encrypted-backup.sh:ro
+    networks:
+      - aiva_internal
+    # Pasang postgresql16-client, openssl, tar lalu jadwalkan backup otomatis harian pukul 02:00 UTC.
+    command: >
+      sh -c 'apk add --no-cache postgresql16-client openssl tar tzdata >/dev/null
+      && chmod +x /scripts/pg-encrypted-backup.sh 2>/dev/null || true
+      && echo "0 2 * * * /bin/sh /scripts/pg-encrypted-backup.sh >> /backups/backup.log 2>&1" > /etc/crontabs/root
+      && crond -f -l 2'
+
+networks:
+  aiva_internal:
+    driver: bridge
+
+volumes:
+  aiva_pg_data:
+  aiva_cloud_data:
+  aiva_caddy_data:
+  aiva_caddy_config:

@@ -1,0 +1,130 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-display: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-mono: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+
+  /* Brand Palette (#FFFFFF, #E8C21B, #000000) */
+  --color-brand-50: #fefce8;
+  --color-brand-100: #fdf6c4;
+  --color-brand-200: #fceb8b;
+  --color-brand-300: #f7da4a;
+  --color-brand-400: #f0ce32;
+  --color-brand-500: #e8c21b;
+  --color-brand-600: #cfa912;
+  --color-brand-700: #8c6a00;
+  --color-brand-800: #735600;
+  --color-brand-900: #5c4400;
+  --color-brand-950: #2b1f00;
+}
+
+::selection {
+  background-color: rgba(232, 194, 27, 0.28);
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  table,
+  th,
+  td {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle custom scrollbar for modern workspace panes */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(113, 113, 122, 0.25);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(113, 113, 122, 0.45);
+}
+
+@keyframes aiva-wave-slide {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes aiva-wave-slide-reverse {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes aiva-star-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 0.92;
+    transform: scale(1.15);
+  }
+}
+
+.animate-aiva-wave {
+  animation: aiva-wave-slide 22s linear infinite;
+  will-change: transform;
+}
+
+.animate-aiva-wave-reverse {
+  animation: aiva-wave-slide-reverse 30s linear infinite;
+  will-change: transform;
+}
+
+.animate-aiva-twinkle {
+  animation: aiva-star-twinkle 4.5s ease-in-out infinite;
+  will-change: opacity, transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-aiva-wave,
+  .animate-aiva-wave-reverse,
+  .animate-aiva-twinkle {
+    animation: none;
+  }
+}
