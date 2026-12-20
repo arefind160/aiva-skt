@@ -1,4 +1,8 @@
-# Panduan Deployment Self-Hosted PostgreSQL Terenkripsi — AIVA SKT
+# Panduan Deployment AIVA SKT
+
+> **Catatan untuk staging dengan PostgreSQL, Nginx, dan Cloudflare Tunnel yang sudah ada:** gunakan `docker-compose.selfhost.yml` versi saat ini. Compose hanya menjalankan app dan backup; tidak membuat PostgreSQL, Caddy, atau `cloudflared`. Atur `DATABASE_URL`, `POSTGRES_*` (untuk backup), `APP_URL`, `INGRESS_NETWORK`, dan `DATABASE_NETWORK` pada `.env`. Pastikan app container dapat menjangkau `postgres_database:5432` melalui `skt-database_default`, dan Nginx container dapat menjangkau alias `aiva-skt-app:3000` melalui `elavoz_staging_default`. Nama network/alias harus dicocokkan dengan `docker network inspect` di server.
+
+> Jika Nginx berjalan langsung di host (bukan container di `elavoz_staging_default`), Compose ini belum memetakan port app ke host. Tambahkan pemetaan loopback yang sesuai atau sambungkan Nginx ke network ingress; jangan mengekspos port app ke publik.
 
 Panduan ini menjelaskan cara menjalankan sistem **AIVA SKT** beserta **Portal Dokumen** di server lokal / on-premise menggunakan **Docker Compose**, **PostgreSQL 16**, **HTTPS internal (Caddy)**, dan **backup otomatis terenkripsi**.
 
